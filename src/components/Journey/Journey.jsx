@@ -29,7 +29,7 @@ function AnimatedCounter({ value, duration = 1.5, suffix = '' }) {
 
 const statsList = [
   { label: 'LeetCode Solved', value: 60, suffix: '+' },
-  { label: 'Codeforces Rating', value: 1100, suffix: '+' },
+  { label: 'Codeforces Rating', value: 1200, suffix: '+' },
   { label: 'Projects Built', value: 5, suffix: '+' },
   { label: 'Technologies Learned', value: 10, suffix: '+' }
 ];
