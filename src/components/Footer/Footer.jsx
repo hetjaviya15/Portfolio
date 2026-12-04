@@ -1,89 +1,108 @@
-import React from 'react';
-import { FaGithub, FaLinkedinIn, FaEnvelope } from 'react-icons/fa';
+import { motion, useScroll } from 'framer-motion';
+import { FiArrowUp, FiCommand, FiTerminal } from 'react-icons/fi';
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { navLinks, socialLinks } from '../../data/socialLinks';
+import { AnimatedText } from '../shared/SectionHeading';
+import TextScramble from '../../motion/TextScramble';
 import Magnetic from '../Magnetic/Magnetic';
+import { SectionTransition } from '../../motion/Surface';
 import './Footer.css';
 
-const footerLinks = [
-  { name: 'Home', href: '#home' },
-  { name: 'About', href: '#about' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Journey', href: '#journey' },
-  { name: 'Education', href: '#education' },
-  { name: 'Contact', href: '#contact' }
-];
-
-export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
-  const handleLinkClick = (e, href) => {
-    e.preventDefault();
-    const targetSection = document.querySelector(href);
-    if (targetSection) {
-      window.scrollTo({
-        top: targetSection.offsetTop - 70,
-        behavior: 'smooth'
-      });
-    }
-  };
-
+export default function Footer({ launch }) {
+  const { scrollYProgress } = useScroll();
   return (
     <footer className="footer">
-      <div className="footer-container container">
-        
-        {/* Footer Top */}
+      <motion.div
+        className="container"
+        initial={{ opacity: 0.5, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+      >
         <div className="footer-top">
           <div className="footer-brand">
-            <a href="#home" className="footer-logo" onClick={(e) => handleLinkClick(e, '#home')}>
-              Het<span>.</span>
+            <a href="#home" className="footer-logo">
+              <AnimatedText>
+                <TextScramble>Het</TextScramble>
+                <span className="brand-period">.</span>
+              </AnimatedText>
             </a>
-            <p className="footer-tagline">CS & AI Student | Aspiring Software Engineer</p>
+            <motion.p
+              className="footer-tagline"
+              initial={{ opacity: 0.3, y: 5 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.12 }}
+            >
+              Designed with intention. Built with curiosity.
+            </motion.p>
           </div>
-
-          <ul className="footer-nav-links">
-            {footerLinks.map((link) => (
-              <li key={link.name}>
-                <a 
-                  href={link.href} 
-                  onClick={(e) => handleLinkClick(e, link.href)}
-                  className="footer-nav-link-item"
+          <nav aria-label="Footer">
+            <ul className="footer-nav-links">
+              {navLinks.map(([name, id], index) => (
+                <motion.li
+                  key={id}
+                  initial={{ opacity: 0, y: 4 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.035 }}
                 >
-                  {link.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          <div className="footer-socials">
-            <Magnetic range={25} speed={0.3}>
-              <a href="https://github.com/hetjaviya15" target="_blank" rel="noopener noreferrer" className="footer-social-icon" aria-label="GitHub">
-                <FaGithub />
-              </a>
-            </Magnetic>
-            <Magnetic range={25} speed={0.3}>
-              <a href="https://www.linkedin.com/in/het-javiya-4a2263380/" target="_blank" rel="noopener noreferrer" className="footer-social-icon" aria-label="LinkedIn">
-                <FaLinkedinIn />
-              </a>
-            </Magnetic>
-            <Magnetic range={25} speed={0.3}>
-              <a href="mailto:hetjaviya08@example.com" className="footer-social-icon" aria-label="Email">
-                <FaEnvelope />
-              </a>
-            </Magnetic>
-          </div>
+                  <a className="footer-nav-link-item" href={'#' + id}>
+                    {name}
+                  </a>
+                </motion.li>
+              ))}
+            </ul>
+          </nav>
+          <motion.div
+            className="footer-socials"
+            initial="idle"
+            whileInView="ready"
+            viewport={{ once: true }}
+            variants={{ ready: { transition: { staggerChildren: 0.08 } } }}
+          >
+            <motion.a
+              variants={{ idle: { opacity: 0.2, y: 5 }, ready: { opacity: 1, y: 0 } }}
+              className="footer-social-icon"
+              href={socialLinks.github}
+              aria-label="GitHub"
+            >
+              <FaGithub />
+            </motion.a>
+            <motion.a
+              variants={{ idle: { opacity: 0.2, y: 5 }, ready: { opacity: 1, y: 0 } }}
+              className="footer-social-icon"
+              href={socialLinks.linkedin}
+              aria-label="LinkedIn"
+            >
+              <FaLinkedinIn />
+            </motion.a>
+          </motion.div>
         </div>
-
-        {/* Footer Bottom */}
+        <SectionTransition className="footer-rule" />
         <div className="footer-bottom">
-          <p className="copyright-text">
-            &copy; {currentYear} Het Javiya. All rights reserved.
-          </p>
-          <p className="footer-made-by">
-            Designed & Built with React
-          </p>
+          <p>© {new Date().getFullYear()} Het Javiya.</p>
+          <div className="footer-launchers">
+            <button onClick={(e) => launch('terminal', e.currentTarget)}>
+              <FiTerminal /> Terminal
+            </button>
+            <button onClick={(e) => launch('palette', e.currentTarget)}>
+              <FiCommand /> Commands <kbd>Ctrl / ⌘ K</kbd>
+            </button>
+          </div>
+          <Magnetic range={55} speed={0.08}>
+            <a className="back-top" href="#home">
+              Back to top{' '}
+              <span className="return-ring">
+                <svg viewBox="0 0 36 36" aria-hidden="true">
+                  <circle cx="18" cy="18" r="16" />
+                  <motion.circle cx="18" cy="18" r="16" style={{ pathLength: scrollYProgress }} />
+                </svg>
+                <FiArrowUp />
+              </span>
+            </a>
+          </Magnetic>
         </div>
-
-      </div>
+      </motion.div>
     </footer>
   );
 }

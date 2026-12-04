@@ -2,47 +2,48 @@
 
 :root {
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
   --font-heading: 'Outfit', sans-serif;
-  
+
   /* Color Palette (Premium White Theme) */
   --bg-primary: #ffffff;
   --bg-secondary: #fafbfc;
   --bg-tertiary: #f1f5f9;
-  
-  --text-primary: #0f172a;    /* Premium slate-900 */
-  --text-secondary: #475569;  /* Premium slate-600 */
-  --text-tertiary: #94a3b8;   /* Premium slate-400 */
-  
-  --accent-blue: #3b82f6;     /* Subtle blue accent (#3B82F6) */
+
+  --text-primary: #0f172a; /* Premium slate-900 */
+  --text-secondary: #475569; /* Premium slate-600 */
+  --text-tertiary: #94a3b8; /* Premium slate-400 */
+
+  --accent-blue: #3b82f6; /* Subtle blue accent (#3B82F6) */
   --accent-blue-hover: #1d4ed8;
   --accent-blue-light: rgba(59, 130, 246, 0.06);
   --accent-blue-glow: rgba(59, 130, 246, 0.15);
-  
+
   --border-color: rgba(15, 23, 42, 0.06);
   --border-color-hover: rgba(15, 23, 42, 0.12);
-  
+
   /* Shadows & Glassmorphism */
   --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.03);
   --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.05);
   --shadow-lg: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
   --shadow-premium: 0 30px 60px -15px rgba(15, 23, 42, 0.06), 0 0 50px rgba(59, 130, 246, 0.03);
-  
+
   --glass-bg: rgba(255, 255, 255, 0.75);
   --glass-border: rgba(255, 255, 255, 0.6);
   --glass-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.03);
-  
+
   /* Transitions */
   --transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
   --transition-smooth: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
   --transition-slow: 0.8s cubic-bezier(0.25, 1, 0.5, 1);
-  
+
   /* Border Radius */
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-full: 9999px;
-  
+
   /* Spacing */
   --section-padding: 100px 0;
 }
@@ -55,6 +56,7 @@
 }
 
 html {
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   scroll-padding-top: 80px; /* offset for sticky navbar */
   overflow-x: hidden;
@@ -72,7 +74,12 @@ body {
 }
 
 /* Typography elements */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
   color: var(--text-primary);
   font-weight: 700;
@@ -120,7 +127,7 @@ ul {
 /* Common Layout Components */
 .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 0 32px;
 }
@@ -169,7 +176,8 @@ ul {
 }
 
 /* Form Styles */
-input, textarea {
+input,
+textarea {
   font-family: var(--font-sans);
 }
 
@@ -187,4 +195,100 @@ input, textarea {
   .section-subtitle {
     font-size: 16px;
   }
+}
+:root {
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ink: #102239;
+  --blue: #175bb5;
+  --line: #cfd9e3;
+  --page-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --nav-height: 70px;
+}
+html,
+body {
+  overflow-x: clip;
+}
+html {
+  scroll-padding-top: var(--nav-height);
+}
+body {
+  min-width: 0;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #1a77f2;
+  outline-offset: 4px;
+}
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1200;
+  background: white;
+  color: var(--ink);
+  padding: 0.6rem 1rem;
+  transform: translateY(-150%);
+}
+.skip-link:focus {
+  transform: none;
+}
+.container {
+  padding-inline: var(--page-gutter);
+}
+.editorial-heading {
+  margin-bottom: clamp(1.75rem, 4vw, 3.75rem);
+}
+.eyebrow {
+  font: 600 0.76rem/1.4 var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--blue);
+  margin-bottom: 1rem;
+}
+.editorial-heading h2 {
+  font-size: clamp(2.7rem, 5.3vw, 5rem);
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+  color: inherit;
+}
+.editorial-heading p {
+  font-size: clamp(1rem, 1.6vw, 1.18rem);
+  margin-top: 1rem;
+  max-width: 58ch;
+}
+.text-mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.07em;
+  margin-bottom: -0.07em;
+}
+.text-mask > span {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root { --page-gutter: clamp(2.75rem, 4.4vw, 4rem); }
 }

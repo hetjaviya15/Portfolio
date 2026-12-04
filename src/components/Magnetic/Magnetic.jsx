@@ -1,45 +1,44 @@
-import React, { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { cloneElement } from 'react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 
-export default function Magnetic({ children, range = 50, speed = 0.3 }) {
-  const ref = useRef(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+import { motionTiming, useFineMotion } from '../../motion/settings';
 
-  const handleMouseMove = (e) => {
-    if (!ref.current) return;
-    const { clientX, clientY } = e;
-    const { left, top, width, height } = ref.current.getBoundingClientRect();
-    const centerX = left + width / 2;
-    const centerY = top + height / 2;
-    const distanceX = clientX - centerX;
-    const distanceY = clientY - centerY;
-    
-    const distance = Math.sqrt(distanceX * distanceX + distanceY * distanceY);
-    
-    if (distance < range) {
-      // Pull toward cursor slightly
-      setPosition({ x: distanceX * speed, y: distanceY * speed });
-    } else {
-      setPosition({ x: 0, y: 0 });
-    }
-  };
-
-  const handleMouseLeave = () => {
-    setPosition({ x: 0, y: 0 });
-  };
-
-  const { x, y } = position;
-
+export default function Magnetic({ children, range = 50, speed = 0.2 }) {
+  const x = useMotionValue(0),
+    y = useMotionValue(0);
+  const springX = useSpring(x, motionTiming.spring);
+  const springY = useSpring(y, motionTiming.spring);
+  const enabled = useFineMotion();
+  function follow(e) {
+    if (!enabled || e.pointerType !== 'mouse') return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const dx = e.clientX - box.left - box.width / 2,
+      dy = e.clientY - box.top - box.height / 2;
+    const inside = Math.hypot(dx, dy) < range;
+    x.set(inside ? dx * speed : 0);
+    y.set(inside ? dy * speed : 0);
+  }
   return (
-    <motion.div
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      animate={{ x, y }}
-      transition={{ type: 'spring', stiffness: 120, damping: 12, mass: 0.1 }}
+    <div
+      className="magnetic-target"
+      onPointerMove={follow}
+      onPointerLeave={() => {
+        x.set(0);
+        y.set(0);
+      }}
       style={{ display: 'inline-block' }}
     >
-      {children}
-    </motion.div>
+      {cloneElement(
+        children,
+        {},
+        <motion.span
+          className="magnetic-ink"
+          whileTap={enabled ? { scale: 0.97 } : undefined}
+          style={{ x: enabled ? springX : 0, y: enabled ? springY : 0 }}
+        >
+          {children.props.children}
+        </motion.span>
+      )}
+    </div>
   );
 }

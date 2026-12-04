@@ -1,147 +1,208 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { 
-  FaPython, FaJs, FaReact, FaHtml5, FaCss3Alt, 
-  FaGitAlt, FaGithub, FaBrain, FaRobot, FaLaptopCode, FaTools, FaCode 
-} from 'react-icons/fa';
-import { SiCplusplus } from 'react-icons/si';
-import { VscVscode } from 'react-icons/vsc';
+import { sectionLabel } from '../../data/socialLinks';
+import { useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion, useInView, useScroll, useTransform } from 'framer-motion';
+import { FiCode, FiLayers, FiCpu, FiDatabase, FiSend } from 'react-icons/fi';
+import { projects } from '../../data/projects';
+import { stations, exploring } from '../../data/technologies';
+import SectionHeading from '../shared/SectionHeading';
+import { motionTiming, useFineMotion } from '../../motion/settings';
 import './Skills.css';
 
-const skillCategories = [
-  {
-    id: 'programming',
-    title: 'Programming',
-    icon: <FaCode />,
-    skills: [
-      { name: 'Python', level: 90, icon: <FaPython style={{ color: '#3776AB' }} /> },
-      { name: 'JavaScript', level: 80, icon: <FaJs style={{ color: '#F7DF1E' }} /> }
-    ]
-  },
-  {
-    id: 'frontend',
-    title: 'Frontend Development',
-    icon: <FaLaptopCode />,
-    skills: [
-      { name: 'React', level: 85, icon: <FaReact style={{ color: '#61DAFB' }} /> },
-      { name: 'HTML5', level: 90, icon: <FaHtml5 style={{ color: '#E34F26' }} /> },
-      { name: 'CSS3', level: 85, icon: <FaCss3Alt style={{ color: '#1572B6' }} /> }
-    ]
-  },
-  {
-    id: 'tools',
-    title: 'Tools & Ecosystem',
-    icon: <FaTools />,
-    skills: [
-      { name: 'Git', level: 80, icon: <FaGitAlt style={{ color: '#F05032' }} /> },
-      { name: 'GitHub', level: 85, icon: <FaGithub style={{ color: '#181717' }} /> }
-    ]
-  },
-  {
-    id: 'learning',
-    title: 'Focus Areas (Learning)',
-    icon: <FaBrain />,
-    skills: [
-      { name: 'Data Structures & Algorithms', level: 85, icon: <FaBrain style={{ color: '#EC4899' }} /> },
-      { name: 'Artificial Intelligence', level: 75, icon: <FaBrain style={{ color: '#3B82F6' }} /> },
-      { name: 'Machine Learning', level: 70, icon: <FaRobot style={{ color: '#10B981' }} /> }
-    ]
-  }
-];
+const stationIcons = [FiCode, FiLayers, FiCpu, FiDatabase, FiSend];
+
+function Connection({ progress }) {
+  const path = 'M0 22 H33 Q39 22 45 16 L54 7 Q60 1 67 1 H86 Q91 1 96 6 L106 17 Q110 22 117 22 H200';
+  return (
+    <svg aria-hidden="true" className="connection" viewBox="0 0 200 26" preserveAspectRatio="none">
+      <path d={path} stroke="#c2d0df" />
+      <motion.path d={path} stroke="#3e87cb" style={{ pathLength: progress }} />
+      <path d={path} className="signal" />
+    </svg>
+  );
+}
+
+function TechnologyNode({ tool, active, connected, select, delay }) {
+  const Icon = tool.icon;
+  return (
+    <motion.li
+      initial={{ opacity: 0, y: 5 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ ...motionTiming.spring, delay }}
+      viewport={{ once: true }}
+    >
+      <button
+        type="button"
+        data-connected={connected || undefined}
+        aria-pressed={active}
+        aria-describedby={active ? 'tool-description' : undefined}
+        onFocus={select}
+        onClick={select}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && select()}
+      >
+        <Icon aria-hidden="true" style={{ color: tool.color }} />
+        {tool.name}
+      </button>
+    </motion.li>
+  );
+}
 
 export default function Skills() {
-  
-  // Track cursor position inside the card for radial glow
-  const handleMouseMove = (e, id) => {
-    const card = document.getElementById(id);
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    card.style.setProperty('--mouse-x', `${x}px`);
-    card.style.setProperty('--mouse-y', `${y}px`);
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1 }
-    }
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { type: 'spring', stiffness: 70, damping: 15 }
-    }
-  };
-
+  const [selected, setSelected] = useState(stations[0].tools[0]);
+  const [reverse, setReverse] = useState(false);
+  function selectTool(tool, index) {
+    setReverse(index < stations.findIndex((s) => s.tools.includes(selected)));
+    setSelected(tool);
+  }
+  const related = projects.filter((p) =>
+    p.technologies.some((t) => t.toLowerCase() === selected.name.toLowerCase())
+  );
+  const projectNote = related.length
+    ? ' Used in ' + related.map((p) => p.name).join(', ') + '.'
+    : '';
+  const panel = useRef(null);
+  const reduced = useReducedMotion();
+  const fine = useFineMotion(),
+    visible = useInView(panel);
+  const { scrollYProgress } = useScroll({ target: panel, offset: ['start end', 'center center'] });
+  const progress = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  function spotlight(e) {
+    if (!fine || e.pointerType !== 'mouse') return;
+    const box = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--spot-x', e.clientX - box.left + 'px');
+    e.currentTarget.style.setProperty('--spot-y', e.clientY - box.top + 'px');
+  }
   return (
-    <section id="skills" className="skills section">
-      <div className="skills-container container">
-        
-        <div className="section-header">
-          <span className="section-tag">Tech Stack</span>
-          <h2 className="section-title">My Skillset</h2>
-          <p className="section-subtitle">
-            Growing and expanding my knowledge base. Here is a review of technologies and core engineering subjects I work with.
-          </p>
-        </div>
-
-        <motion.div 
-          className="skills-grid"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-50px' }}
+    <section id="skills" className="section toolkit">
+      <div className="container">
+        <SectionHeading
+          eyebrow={sectionLabel('skills', 'THE TOOLKIT')}
+          title="Ideas. Tools. Creation."
         >
-          {skillCategories.map((category) => (
-            <motion.div
-              key={category.id}
-              id={category.id}
-              className="skill-card"
-              variants={cardVariants}
-              onMouseMove={(e) => handleMouseMove(e, category.id)}
-            >
-              {/* Card Header */}
-              <div className="skill-card-header">
-                <div className="skill-card-icon-wrapper">
-                  {category.icon}
-                </div>
-                <h3>{category.title}</h3>
-              </div>
-
-              {/* Skills List */}
-              <div className="skill-items-list">
-                {category.skills.map((skill) => (
-                  <div key={skill.name} className="skill-item">
-                    <div className="skill-info">
-                      <div className="skill-name-wrapper">
-                        <span className="skill-item-icon">{skill.icon}</span>
-                        <span className="skill-name">{skill.name}</span>
-                      </div>
-                      <span className="skill-percentage">{skill.level}%</span>
-                    </div>
-                    {/* Progress Bar Container */}
-                    <div className="progress-bar-container">
-                      <motion.div
-                        className="progress-bar-fill"
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${skill.level}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 1.2, ease: [0.25, 1, 0.5, 1] }}
-                      />
-                    </div>
+          A growing ecosystem of technologies, connected by a desire to build.
+        </SectionHeading>
+        <div
+          ref={panel}
+          className="blueprint"
+          data-visible={visible}
+          data-reverse={reverse}
+          onPointerMove={spotlight}
+        >
+          <motion.div
+            className="blueprint-caption"
+            initial={{ opacity: 0.4 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+          >
+            <span>Engineering workflow</span>
+            <span>From an idea to a working product.</span>
+          </motion.div>
+          <div className="stations">
+            {stations.map((station, i) => {
+              const Icon = stationIcons[i],
+                active = station.tools.includes(selected);
+              return (
+                <motion.div
+                  key={station.name}
+                  className={'station' + (active ? ' selected' : '')}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.06 }}
+                >
+                  {i < stations.length - 1 && (
+                    <Connection
+                      key={'path-' + (active ? selected.name : 'idle')}
+                      progress={reduced ? 1 : progress}
+                    />
+                  )}
+                  {i < stations.length - 1 && (
+                    <motion.i
+                      className="vertical-connection"
+                      aria-hidden="true"
+                      initial={reduced ? false : { scaleY: 0 }}
+                      whileInView={{ scaleY: 1 }}
+                      viewport={{ once: true, amount: 0.1 }}
+                      transition={{ duration: motionTiming.section }}
+                    />
+                  )}
+                  <div className="station-symbol">
+                    <Icon aria-hidden="true" />
                   </div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-
+                  <h3>
+                    <small>{String(i + 1).padStart(2, '0')}</small>
+                    {station.name}
+                  </h3>
+                  <p>{station.purpose}</p>
+                  <ul>
+                    {station.tools.map((tool, j) => (
+                      <TechnologyNode
+                        key={tool.name}
+                        tool={tool}
+                        active={tool === selected}
+                        connected={
+                          tool !== selected &&
+                          related.some((p) =>
+                            p.technologies.some((t) => t.toLowerCase() === tool.name.toLowerCase())
+                          )
+                        }
+                        select={() => selectTool(tool, i)}
+                        delay={j * 0.035}
+                      />
+                    ))}
+                  </ul>
+                  <AnimatePresence initial={false} mode="wait">
+                  {active && (
+                    <motion.div
+                      key={selected.name}
+                      className="mobile-tool-description"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: reduced ? 0 : motionTiming.micro, ease: motionTiming.ease }}
+                      style={{ overflow: 'hidden' }}
+                    >
+                      {selected.description}
+                      {projectNote}
+                    </motion.div>
+                  )}
+                  </AnimatePresence>
+                </motion.div>
+              );
+            })}
+          </div>
+          <div className="tool-description" id="tool-description" role="status">
+            <span>{selected.name}</span>
+            <motion.p
+              key={selected.name}
+              initial={{ opacity: 0.25, x: 4 }}
+              animate={{ opacity: 1, x: 0 }}
+            >
+              {selected.description}
+              {projectNote}
+            </motion.p>
+          </div>
+        </div>
+        <div className="exploring">
+          <strong>Currently exploring</strong>
+          <ul>
+            {exploring.map((t, i) => (
+              <li key={t}>
+                <motion.span
+                  initial={reduced ? false : { clipPath: 'inset(0 100% 0 0)' }}
+                  whileInView={{ clipPath: 'inset(0 0% 0 0)' }}
+                  transition={{
+                    duration: 0.6,
+                    delay: i * 0.15,
+                    ease: (value) => Math.ceil(value * t.length) / t.length,
+                  }}
+                  viewport={{ once: true }}
+                >
+                  {t}
+                </motion.span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

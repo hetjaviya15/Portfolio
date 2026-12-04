@@ -1,197 +1,217 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { FaLaptopCode, FaTrophy, FaGraduationCap, FaNetworkWired, FaCheckCircle } from 'react-icons/fa';
+import { sectionLabel } from '../../data/socialLinks';
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { FiArrowUpRight } from 'react-icons/fi';
+import { SiLeetcode, SiCodeforces } from 'react-icons/si';
+import { codingProfiles } from '../../data/codingProfiles';
+import { ACTIVITY_REFRESH_MS, getProfileUrl, loadActivity } from '../../data/codingActivity';
+import AnimatedCounter from '../../motion/AnimatedCounter';
+import { SectionTransition } from '../../motion/Surface';
+import SectionHeading, { AnimatedText } from '../shared/SectionHeading';
+import ActivityCharts from './ActivityCharts';
 import './Journey.css';
 
-// Reusable Animated Counter
-function AnimatedCounter({ value, duration = 1.5, suffix = '' }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-50px' });
-  const [count, setCount] = useState(0);
+const labels = {
+  solved: 'Problems solved',
+  easy: 'Easy',
+  medium: 'Medium',
+  hard: 'Hard',
+  currentRating: 'Current rating',
+  peakRating: 'Peak rating',
+  contests: 'Rated contests',
+  activeDays: 'Active days (365 days)',
+  streak: 'Longest streak (365 days)',
+  rank: 'Current rank',
+  maxRank: 'Highest rank',
+};
+const fields = {
+  leetcode: [
+    'solved',
+    'easy',
+    'medium',
+    'hard',
+    'currentRating',
+    'peakRating',
+    'contests',
+    'activeDays',
+    'streak',
+  ],
+  codeforces: [
+    'currentRating',
+    'peakRating',
+    'solved',
+    'rank',
+    'maxRank',
+    'contests',
+    'activeDays',
+  ],
+};
 
-  useEffect(() => {
-    if (!isInView) return;
-    
-    let startTimestamp = null;
-    const step = (timestamp) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progress = Math.min((timestamp - startTimestamp) / (duration * 1000), 1);
-      setCount(Math.floor(progress * value));
-      if (progress < 1) {
-        window.requestAnimationFrame(step);
-      }
-    };
-    window.requestAnimationFrame(step);
-  }, [isInView, value, duration]);
-
-  return <span ref={ref}>{count}{suffix}</span>;
+function PlatformStats({ platform, stats }) {
+  const available = fields[platform].filter((key) => stats?.[key] != null);
+  if (!available.length) return null;
+  return (
+    <dl className="activity-stats">
+      {available.map((key, i) => (
+        <motion.div
+          key={key}
+          data-stat={key}
+          initial={{ opacity: 0, y: 5 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.035 }}
+          viewport={{ once: true }}
+        >
+          <dt>
+            {platform === 'codeforces' && key === 'solved' ? 'Unique problems solved' : labels[key]}
+          </dt>
+          <dd>
+            <AnimatedCounter value={stats[key]} />
+            {['easy', 'medium', 'hard'].includes(key) && stats.solved > 0 && (
+              <motion.i
+                aria-hidden="true"
+                className="difficulty-mark"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: Math.min(1, stats[key] / stats.solved) }}
+                viewport={{ once: true }}
+              />
+            )}
+          </dd>
+        </motion.div>
+      ))}
+    </dl>
+  );
 }
 
-const statsList = [
-  { label: 'LeetCode Solved', value: 60, suffix: '+' },
-  { label: 'Codeforces Rating', value: 1200, suffix: '+' },
-  { label: 'Projects Built', value: 5, suffix: '+' },
-  { label: 'Technologies Learned', value: 10, suffix: '+' }
-];
-
-const achievementCards = [
-  {
-    title: 'DSA Practice',
-    description: 'Maintained 15+ days LeetCode active streak. Proficient in searching/sorting, trees, dynamic programming, and recursion.',
-    icon: <FaLaptopCode />,
-    metric: '50+ Solved'
-  },
-  {
-    title: 'Coding Contests',
-    description: 'Regular participant in LeetCode Weekly and Codeforces contests. Practicing speed-solving and modular logic constraints.',
-    icon: <FaTrophy />,
-    metric: 'Newbie Rank Practice'
-  },
-  {
-    title: 'Academic Deliverables',
-    description: 'Collaborated on Newton School software labs. Built real-world products with complete API integrations and team sprints.',
-    icon: <FaGraduationCap />,
-    metric: '100% Labs Completed'
-  },
-  {
-    title: 'Technical Learning',
-    description: 'Actively exploring deep learning models, vector embeddings, and large language model prompting strategies.',
-    icon: <FaNetworkWired />,
-    metric: 'AI-Focus Core'
-  }
-];
-
-const growthMilestones = [
-  {
-    title: 'The Spark',
-    detail: 'Learned Python syntax, basic control flows, and compiled first programs in terminal.',
-    status: 'Completed'
-  },
-  {
-    title: 'DSA Deep Dive',
-    detail: 'Unlocked 50+ LeetCode problems. Mastered arrays, hash maps, complexity, and basic sorting.',
-    status: 'Completed'
-  },
-  {
-    title: 'Interactive Web',
-    detail: 'Transitioned to JavaScript and React. Built responsive templates and API frontends.',
-    status: 'Completed'
-  },
-  {
-    title: 'Fusing CS + AI',
-    detail: 'Deploying neural networks, fine-tuning APIs, and building templates at Newton School.',
-    status: 'Active Goal'
-  }
-];
+function PlatformChapter({ platform, name, Icon }) {
+  const [report, setReport] = useState({ status: 'loading', data: null });
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = useRef(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer, pending = false, nextCheck = 0;
+    async function check(force = false) {
+      if (pending || document.hidden || (!force && Date.now() < nextCheck)) return;
+      clearTimeout(timer);
+      pending = true;
+      setRefreshing(true);
+      try {
+        const result = await loadActivity(platform, { signal: controller.signal, force });
+        if (controller.signal.aborted) return;
+        setReport(result);
+        nextCheck = result.refreshAt ?? Date.now() + ACTIVITY_REFRESH_MS;
+      } catch {
+        if (controller.signal.aborted) return;
+        nextCheck = Date.now() + ACTIVITY_REFRESH_MS;
+        setReport(previous => ({
+          ...previous, status: 'unavailable', message: 'This profile is temporarily unavailable.',
+        }));
+      } finally {
+        if (!controller.signal.aborted) {
+          pending = false;
+          setRefreshing(false);
+          timer = setTimeout(check, Math.max(1000, nextCheck - Date.now()));
+        }
+      }
+    }
+    const onVisibility = () => { if (!document.hidden) void check(); };
+    refresh.current = () => check(true);
+    void check();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+      refresh.current = null;
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [platform]);
+  const { status, data, message } = report,
+    url = getProfileUrl(platform, codingProfiles[platform].handle);
+  return (
+    <article id={platform} className={'practice-chapter ' + platform} aria-label={name + ' activity'}>
+      <SectionTransition className="chapter-rule" />
+      <header className="chapter-head">
+        <div className="platform-title">
+          <motion.span
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+          >
+            {platform === 'codeforces' && (
+              <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
+                <defs>
+                  <linearGradient id="cf-colors">
+                    <stop offset="30%" stopColor="#e4a02d" />
+                    <stop offset="30%" stopColor="#2274ad" />
+                    <stop offset="65%" stopColor="#2274ad" />
+                    <stop offset="65%" stopColor="#c14944" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            )}
+            <Icon
+              aria-hidden="true"
+              fill={platform === 'codeforces' ? 'url(#cf-colors)' : 'currentColor'}
+            />
+          </motion.span>
+          <h3>
+            <AnimatedText>{name}</AnimatedText>
+          </h3>
+        </div>
+        <div className="source-note">
+          {url && (
+            <a className="profile-handle" href={url} target="_blank" rel="noreferrer"
+              aria-label={`View ${name} profile for ${codingProfiles[platform].handle}`}>
+              @{codingProfiles[platform].handle} <FiArrowUpRight aria-hidden="true" />
+            </a>
+          )}
+          {url && status !== 'loading' && (
+            <div className="refresh-note">
+              {data && <time dateTime={data.updatedAt}>Checked {data.updatedAt.slice(0, 16).replace('T', ' ')} UTC</time>}
+              <button type="button" disabled={refreshing} onClick={() => refresh.current?.()}
+                aria-label={`Refresh ${name} activity`}>
+                {refreshing ? 'Refreshing…' : 'Refresh'}
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+      {status === 'loading' ? (
+        <motion.div
+          initial={{ opacity: 0.45 }}
+          animate={{ opacity: 1 }}
+          className="report-loading"
+          role="status"
+        >
+          Loading activity…
+        </motion.div>
+      ) : (
+        <>
+          {message && (
+            <div className="report-state" role="status">
+              {message}
+            </div>
+          )}
+          <PlatformStats platform={platform} stats={data?.stats} />
+          <ActivityCharts data={data} />
+        </>
+      )}
+    </article>
+  );
+}
 
 export default function Journey() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1 }
-    }
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { type: 'spring', stiffness: 60, damping: 15 }
-    }
-  };
-
   return (
-    <section id="journey" className="journey section">
-      <div className="journey-container container">
-        
-        <div className="section-header">
-          <span className="section-tag">Progress</span>
-          <h2 className="section-title">Coding Journey</h2>
-          <p className="section-subtitle">
-            A numerical review of my coding habits, competitive practices, and milestones.
-          </p>
+    <section id="journey" className="section practice">
+      <div className="container">
+        <SectionHeading eyebrow={sectionLabel('journey', 'THE PRACTICE')} title="Better with every submission.">
+          Learning to think, not just learning to code.
+        </SectionHeading>
+        <PlatformChapter platform="leetcode" name="LeetCode" Icon={SiLeetcode} />
+        <PlatformChapter platform="codeforces" name="Codeforces" Icon={SiCodeforces} />
+        <div className="practice-end">
+          <strong>Progress is a process.</strong>
+          <span>KEEP BUILDING.</span>
         </div>
-
-        {/* 1. Animated Stats Counter Row */}
-        <div className="journey-stats-row">
-          {statsList.map((stat, idx) => (
-            <div key={idx} className="journey-stat-card">
-              <div className="stat-card-number">
-                <AnimatedCounter value={stat.value} suffix={stat.suffix} />
-              </div>
-              <p className="stat-card-label">{stat.label}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* 2. Achievements and Growth split */}
-        <div className="journey-split-grid">
-          
-          {/* Left Column: Achievement Cards */}
-          <div className="journey-achievements-col">
-            <h3 className="sub-section-title">Core Achievements</h3>
-            <motion.div 
-              className="achievement-cards-grid"
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-50px' }}
-            >
-              {achievementCards.map((card, idx) => (
-                <motion.div 
-                  key={idx} 
-                  className="achievement-card"
-                  variants={cardVariants}
-                >
-                  <div className="achievement-icon-box">
-                    {card.icon}
-                  </div>
-                  <div className="achievement-body">
-                    <div className="achievement-header">
-                      <h4>{card.title}</h4>
-                      <span className="achievement-metric">{card.metric}</span>
-                    </div>
-                    <p>{card.description}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
-          </div>
-
-          {/* Right Column: Coding growth timeline */}
-          <div className="journey-timeline-col">
-            <h3 className="sub-section-title">Growth Milestones</h3>
-            <div className="growth-timeline">
-              {growthMilestones.map((milestone, idx) => (
-                <motion.div 
-                  key={idx}
-                  className="growth-milestone-item"
-                  initial={{ opacity: 0, x: 20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: '-50px' }}
-                  transition={{ delay: idx * 0.15, type: 'spring', stiffness: 80 }}
-                >
-                  <div className="milestone-bullet">
-                    <FaCheckCircle className={milestone.status === 'Completed' ? 'completed' : 'active'} />
-                  </div>
-                  <div className="milestone-content">
-                    <div className="milestone-header">
-                      <h4>{milestone.title}</h4>
-                      <span className={`milestone-status-badge ${milestone.status === 'Completed' ? 'completed' : 'active'}`}>
-                        {milestone.status}
-                      </span>
-                    </div>
-                    <p>{milestone.detail}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-
-        </div>
-
       </div>
     </section>
   );

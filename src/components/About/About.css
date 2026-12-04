@@ -11,6 +11,7 @@
 }
 
 .about-description {
+  max-width: 68ch;
   font-size: 16px;
   color: var(--text-secondary);
   margin-bottom: 20px;
@@ -178,58 +179,6 @@
   border-radius: var(--radius-sm);
 }
 
-.badge-avatar-area {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 16px;
-  position: relative;
-  z-index: 1;
-}
-
-.badge-avatar-bg {
-  width: 96px;
-  height: 96px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
-  border: 2px solid var(--border-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.badge-avatar-bg::before {
-  content: '';
-  position: absolute;
-  width: 84px;
-  height: 84px;
-  border-radius: var(--radius-full);
-  border: 1px dashed var(--accent-blue);
-  animation: rotate-cw 20s linear infinite;
-}
-
-.avatar-shape {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-full);
-  background-color: var(--accent-blue);
-  position: relative;
-}
-
-.avatar-shape::after {
-  content: '';
-  position: absolute;
-  bottom: -16px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60px;
-  height: 24px;
-  border-radius: 12px 12px 0 0;
-  background-color: var(--accent-blue);
-  opacity: 0.6;
-}
-
 .badge-details {
   text-align: center;
   margin-bottom: 20px;
@@ -301,84 +250,299 @@
   opacity: 0.7;
 }
 
-/* Floating Statistics cards overlaying the badge */
-.floating-stat-card {
+.about .section-tag {
+  align-self: flex-start;
+}
+.about .section-title {
+  line-height: 1.12;
+  margin-block: 4px 20px;
+}
+.about-visual {
+  background-image: radial-gradient(#c7d3e1 1px, transparent 1px);
+  background-size: 17px 17px;
+  padding-block: 16px;
+}
+.visual-card-wrapper {
+  width: min(90%, 372px);
+  padding: 0;
+  transform: rotate(1.5deg);
+  transition: transform 0.4s;
+}
+.student-badge-card {
+  width: 100%;
+  border: 1px solid #ccd6e3;
+  border-radius: 12px;
+  box-shadow: 8px 10px 0 #e4ebf4, 0 20px 45px #2439511b;
+}
+.badge-photo {
+  position: relative;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  background: #e5ebec;
+  margin-bottom: 16px;
+}
+.badge-photo img {
+  width: 100%;
+  height: 104%;
   position: absolute;
-  background-color: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  padding: 12px 20px;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-md);
+  top: -2%;
+  object-fit: cover;
+}
+.badge-photo::before,
+.badge-photo::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  z-index: 1;
+  transition: width 0.4s, height 0.4s;
+}
+.badge-photo::before {
+  left: 8px;
+  top: 8px;
+  border-left: 2px solid white;
+  border-top: 2px solid white;
+}
+.badge-photo::after {
+  right: 8px;
+  bottom: 8px;
+  border-right: 2px solid white;
+  border-bottom: 2px solid white;
+}
+.badge-details {
+  text-align: left;
+}
+.badge-details h3 {
+  font-size: 1.5rem;
+  letter-spacing: 0.025em;
+}
+.badge-status,
+.badge-label {
+  font: 600 0.72rem var(--mono);
+  color: var(--blue);
+}
+.badge-footer {
+  justify-content: flex-start;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .student-badge-card:hover {
+    border-color: #9fb9d4;
+    box-shadow: 8px 12px 0 #e4ebf4, 0 22px 45px #24395120;
+  }
+  .visual-card-wrapper:hover .badge-photo::before,
+  .visual-card-wrapper:hover .badge-photo::after {
+    width: 35px;
+    height: 35px;
+  }
+}
+@media (max-width: 850px) {
+  .about-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .about-visual {
+    max-width: 480px;
+    justify-self: center;
+  }
+}
+.about-accent {
+  width: 56px;
+  margin-top: 9px;
+  margin-bottom: -10px;
+}
+.about-connector {
+  position: absolute;
+  bottom: 0;
+  left: var(--page-gutter);
+  right: var(--page-gutter);
+}
+.student-badge-card {
+  transition: border-color 0.25s, box-shadow 0.3s;
+}
+.student-badge-card .surface-light {
+  background: linear-gradient(118deg, transparent 16%, #c9ddf01a 39%, transparent 64%),
+    radial-gradient(ellipse at var(--shine-x) var(--shine-y), #d5e7fb21, transparent 47%);
+}
+.student-badge-card .badge-status {
+  animation: badge-breathe 2.7s ease-in-out 2;
+  animation-play-state: paused;
+}
+.student-badge-card:hover .badge-status {
+  animation-play-state: running;
+}
+@keyframes badge-breathe {
+  50% {
+    box-shadow: 0 0 0 3px #4281b813;
+  }
+}
+.institution-card .institution-icon svg {
+  transition: transform 0.24s;
+}
+.institution-card:hover .institution-icon svg {
+  transform: translateY(-2px);
+}
+.identity-shell {
+  perspective: 1200px;
+  border-radius: 12px;
+}
+.identity-turn {
+  display: grid;
+  transform-style: preserve-3d;
+}
+.identity-front,
+.identity-back {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.identity-back {
+  transform: rotateY(180deg);
   display: flex;
   flex-direction: column;
-  z-index: 2;
-  transition: all var(--transition-fast);
+  justify-content: space-between;
+  background-color: #f6faff;
 }
-
-.floating-stat-card:hover {
-  transform: translateY(-4px) scale(1.05) !important;
-  background-color: var(--bg-primary);
-  border-color: var(--accent-blue);
-  box-shadow: var(--shadow-lg);
+.identity-notes {
+  position: relative;
+  padding: 16px 0;
 }
-
-.card-top-left {
-  top: 40px;
-  left: -20px;
+.identity-notes h3 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.05;
+  margin-bottom: 15px;
 }
-
-.card-bottom-right {
-  bottom: 40px;
-  right: -20px;
+.identity-notes dl {
+  border-block: 1px dashed #bdcede;
+  margin-block: 17px;
+  padding-block: 12px;
 }
-
-.stat-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 2px;
+.identity-notes dt,
+.id-links {
+  color: var(--blue);
+  font: 600 0.76rem var(--mono);
 }
-
-.stat-value {
-  font-family: var(--font-heading);
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--accent-blue);
-  line-height: 1;
+.identity-notes dd {
+  font-size: 0.91rem;
+  margin-block: 4px 12px;
 }
-
-/* Responsiveness */
-@media (max-width: 992px) {
-  .about-container {
-    grid-template-columns: 1fr;
-    gap: 48px;
+.id-links {
+  display: flex;
+  gap: 18px;
+}
+.id-links a {
+  padding: 8px 0;
+}
+.id-flip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px auto 0;
+  padding: 8px 15px;
+  background: #fff;
+  color: var(--blue);
+  border: 1px solid #bdcede;
+  border-radius: 22px;
+  font: 600 0.8rem var(--mono);
+  min-height: 40px;
+}
+.id-flip svg {
+  transition: rotate 0.45s;
+}
+.id-flip[aria-pressed='true'] svg {
+  rotate: 180deg;
+}
+.identity-shell:hover .badge-photo::before,
+.identity-shell:hover .badge-photo::after {
+  width: 33px;
+  height: 33px;
+}
+.developer-wordmark {
+  margin-top: 22px;
+  width: fit-content;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 3px 7px;
+}
+.developer-wordmark strong {
+  font: 700 1.38rem/1.3 var(--font-heading);
+  letter-spacing: 0.08em;
+}
+.developer-wordmark svg {
+  display: block;
+  width: 100%;
+  height: 3px;
+  color: var(--blue);
+}
+.developer-wordmark small {
+  grid-column: 2;
+  font: 0.65rem var(--mono);
+  letter-spacing: 0.09em;
+  color: #4c637c;
+  margin-top: 5px;
+}
+.word-cursor {
+  color: var(--blue);
+  font: 1.3rem var(--mono);
+}
+.developer-wordmark:has(.decode-ink [data-resolved='false']) .word-cursor {
+  animation: cursor-blink 0.6s steps(2) 2;
+}
+.developer-wordmark .decode-ink span {
+  display: inline-block;
+  white-space: pre;
+}
+.developer-wordmark .decode-ink [data-resolved='true'] {
+  animation: letter-settle 0.18s ease-out both;
+}
+@keyframes letter-settle {
+  from {
+    transform: translateY(2px);
   }
-  
-  .about-visual {
-    order: -1; /* visual on top for mobile */
+}
+.identity-shell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(120deg, transparent 37%, #8abbef 49%, transparent 60%) border-box;
+  border: 1px solid transparent;
+  mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  background-size: 240% 100%;
+}
+.identity-shell:focus-within::after,
+.identity-shell:hover::after {
+  animation: id-edge 0.75s ease-out;
+}
+@keyframes id-edge {
+  0% {
+    opacity: 0;
+    background-position: 100% 0;
   }
-  
-  .floating-stat-card {
-    position: absolute;
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    background-position: 0 0;
   }
 }
-
-@media (max-width: 480px) {
-  .visual-card-wrapper {
-    padding: 10px;
-  }
-  .student-badge-card {
-    width: 260px;
-    padding: 16px;
-  }
-  .card-top-left {
-    left: -10px;
-  }
-  .card-bottom-right {
-    right: -10px;
-  }
-}
+.badge-photo img[data-loaded] { animation:portrait-load .45s ease-out; }
+@keyframes portrait-load { from {opacity:.55;} to {opacity:1;} }
+.about-signature { margin-top:22px;color:var(--blue);width:min(235px,100%); }
+.about-signature svg { width:100%;display:block;overflow:visible; }
+.about-signature small { display:block;margin-top:4px;color:#4c637c;font:.65rem var(--mono);letter-spacing:.09em; }
+.about-signature path { stroke-dasharray:1;animation:sign-name 7s linear infinite;animation-play-state:paused; }
+.about-signature path:nth-child(2) { animation-name:sign-surname; }
+.about-signature .signature-swash { stroke-width:1.3;animation-name:sign-flourish; }
+.about-signature[data-playing=true] path { animation-play-state:running; }
+@keyframes sign-name { 0%,5% {stroke-dashoffset:1;opacity:1} 28%,77% {stroke-dashoffset:0;opacity:1} 90%,100% {stroke-dashoffset:0;opacity:0} }
+@keyframes sign-surname { 0%,25% {stroke-dashoffset:1;opacity:1} 53%,77% {stroke-dashoffset:0;opacity:1} 90%,100% {stroke-dashoffset:0;opacity:0} }
+@keyframes sign-flourish { 0%,51% {stroke-dashoffset:1;opacity:1} 62%,77% {stroke-dashoffset:0;opacity:1} 90%,100% {stroke-dashoffset:0;opacity:0} }
+.about-signature[data-static=true] path { animation:none;stroke-dashoffset:0; }

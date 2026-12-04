@@ -1,23 +1,36 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useEffect, useRef } from 'react';
+import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import { FaGithub, FaLinkedinIn, FaEnvelope, FaChevronDown, FaDownload } from 'react-icons/fa';
 import Magnetic from '../Magnetic/Magnetic';
-import Profile from '../../assets/profile.pdf';
+import Profile from '../../assets/Profile.pdf';
+import { sectionLabel, socialLinks } from '../../data/socialLinks';
+import DotGrid from './DotGrid';
+import { ChapterLabel } from '../shared/SectionHeading';
+import CodeEditor from './CodeEditor';
+import {
+  motionTiming,
+  revealItem,
+  useQuietMotion,
+  useFineMotion,
+  useAmbientPaused,
+  usePageVisible,
+} from '../../motion/settings';
 import './Hero.css';
 
 const typingPhrases = [
   'CS & AI Student',
   'Aspiring Software Engineer',
   'AI & ML Enthusiast',
-  'Full Stack Web Developer'
+  'Full Stack Web Developer',
 ];
 
-export default function Hero() {
+function RoleText({ reduced, visible }) {
   const [currentPhraseIdx, setCurrentPhraseIdx] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
+    if (reduced || !visible) return;
     let timer;
     const currentPhrase = typingPhrases[currentPhraseIdx];
     const typingSpeed = isDeleting ? 30 : 80;
@@ -26,8 +39,10 @@ export default function Hero() {
       // Pause at full text
       timer = setTimeout(() => setIsDeleting(true), 2000);
     } else if (isDeleting && displayText === '') {
-      setIsDeleting(false);
-      setCurrentPhraseIdx((prev) => (prev + 1) % typingPhrases.length);
+      timer = setTimeout(() => {
+        setIsDeleting(false);
+        setCurrentPhraseIdx((prev) => (prev + 1) % typingPhrases.length);
+      }, 50);
     } else {
       timer = setTimeout(() => {
         setDisplayText(
@@ -39,38 +54,37 @@ export default function Hero() {
     }
 
     return () => clearTimeout(timer);
-  }, [displayText, isDeleting, currentPhraseIdx]);
+  }, [displayText, isDeleting, currentPhraseIdx, reduced, visible]);
 
-  const handleScrollTo = (id) => {
-    const target = document.querySelector(id);
-    if (target) {
-      window.scrollTo({
-        top: target.offsetTop - 70,
-        behavior: 'smooth'
-      });
-    }
-  };
+  return reduced ? typingPhrases[0] : displayText;
+}
 
+export default function Hero() {
+  const reduced = useQuietMotion();
+  const hero = useRef(null);
+  const inView = useInView(hero);
+  const pageVisible = usePageVisible();
+  const visible = inView && pageVisible;
+  const fine = useFineMotion();
+  const paused = useAmbientPaused();
+  const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] });
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, -22]);
+  const editorY = useTransform(scrollYProgress, [0, 1], [0, 34]);
+  const decorOpacity = useTransform(scrollYProgress, [0, 0.78], [1, 0]);
+  const indicatorOpacity = useTransform(scrollYProgress, [0, 0.13], [1, 0]);
   // Entrance animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.3
-      }
-    }
+        staggerChildren: motionTiming.stagger,
+        delayChildren: 0.3,
+      },
+    },
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { type: 'spring', stiffness: 80, damping: 15 }
-    }
-  };
+  const itemVariants = revealItem;
 
   // Background floating shapes movement
   const shapeVariants = (xRange, yRange, duration) => ({
@@ -79,92 +93,158 @@ export default function Hero() {
       y: yRange,
       transition: {
         x: { duration, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
-        y: { duration: duration * 1.2, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
-      }
-    }
+        y: { duration: duration * 1.2, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      },
+    },
   });
 
   return (
-    <section id="home" className="hero section">
+    <section ref={hero} data-moving={visible && !reduced} id="home" className="hero section">
       {/* Dynamic Background shapes */}
-      <div className="hero-shapes">
+      <motion.div
+        className="hero-shapes"
+        aria-hidden="true"
+        style={{ opacity: reduced ? 1 : decorOpacity }}
+      >
+        {fine && <DotGrid host={hero} active={visible} />}
         <motion.div
           className="shape bubble-1"
           variants={shapeVariants([-20, 20], [-30, 30], 6)}
-          animate="animate"
+          animate={visible && !reduced ? 'animate' : { x: 0, y: 0 }}
         />
         <motion.div
           className="shape bubble-2"
           variants={shapeVariants([30, -30], [-20, 20], 8)}
-          animate="animate"
+          animate={visible && !reduced ? 'animate' : { x: 0, y: 0 }}
         />
         <motion.div
           className="shape bubble-3"
           variants={shapeVariants([-15, 15], [30, -30], 7)}
-          animate="animate"
+          animate={visible && !reduced ? 'animate' : { x: 0, y: 0 }}
         />
-      </div>
+      </motion.div>
 
       <div className="hero-container container">
         <motion.div
           className="hero-content"
+          style={{ y: reduced ? 0 : copyY }}
           variants={containerVariants}
           initial="hidden"
           animate="visible"
         >
           <motion.div className="hero-badge" variants={itemVariants}>
-            <span>Welcome to my space</span>
+            <span>
+              <ChapterLabel>{sectionLabel('home', 'Home')}</ChapterLabel>
+            </span>
           </motion.div>
 
           <motion.h1 className="hero-name" variants={itemVariants}>
-            Hi, I'm <span className="highlight">Het Javiya</span>
+            <span className="name-mask">
+              <motion.span
+                initial={reduced ? false : { y: '100%', filter: 'blur(2px)' }}
+                animate={{ y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: motionTiming.section, delay: 0.2, ease: motionTiming.ease }}
+              >
+                Hi, I'm
+              </motion.span>
+            </span>{' '}
+            <span className="name-mask">
+              <motion.span
+                className="highlight"
+                initial={reduced ? false : { y: '100%', filter: 'blur(2px)' }}
+                animate={{ y: 0, filter: 'blur(0px)' }}
+                transition={{
+                  duration: motionTiming.section,
+                  delay: 0.27,
+                  ease: motionTiming.ease,
+                }}
+              >
+                <span className="motion-sr">Het Javiya</span>
+                <span aria-hidden="true">
+                  {Array.from('Het Javiya', (letter, i) => (
+                    <motion.span
+                      className="elastic-letter"
+                      key={i}
+                      whileHover={fine ? { y: -3, rotate: i % 2 ? 2 : -2 } : undefined}
+                      transition={motionTiming.spring}
+                    >
+                      {letter === ' ' ? '\u00a0' : letter}
+                    </motion.span>
+                  ))}
+                </span>
+              </motion.span>
+            </span>
           </motion.h1>
 
-          <motion.h2 className="hero-subtitle" variants={itemVariants}>
-            I am a <span className="typed-text">{displayText}</span>
+          <motion.h2
+            aria-label="I am a CS and AI student"
+            className="hero-subtitle"
+            variants={itemVariants}
+          >
+            I am a{' '}
+            <span className="typed-text">
+              <RoleText reduced={reduced || paused} visible={visible} />
+            </span>
             <span className="typed-cursor">|</span>
           </motion.h2>
 
           <motion.p className="hero-intro" variants={itemVariants}>
-            Passionate about problem solving, software development, artificial intelligence, and building modern web experiences. Currently exploring the intersection of CS & AI to build high-performance systems.
+            Passionate about problem solving, software development, artificial intelligence, and
+            building modern web experiences. Currently exploring the intersection of CS & AI to
+            build high-performance systems.
           </motion.p>
 
           <motion.div className="hero-actions" variants={itemVariants}>
             <Magnetic range={40} speed={0.2}>
-              <button className="btn btn-primary" onClick={() => handleScrollTo('#projects')}>
-                View Projects
-              </button>
+              <a className="btn btn-primary" href="#projects">
+                View Projects{' '}
+                <span className="cta-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
             </Magnetic>
             <Magnetic range={40} speed={0.2}>
-              <a
-              href={Profile}
-              download="Profile.pdf"
-              className="btn btn-secondary btn-icon-gap"
-              >
+              <a href={Profile} download="Profile.pdf" className="btn btn-secondary btn-icon-gap">
                 <FaDownload className="icon-pulse" /> Download Resume
               </a>
             </Magnetic>
             <Magnetic range={40} speed={0.2}>
-              <button className="btn btn-tertiary" onClick={() => handleScrollTo('#contact')}>
+              <a className="btn btn-tertiary" href="#contact">
                 Contact Me
-              </button>
+              </a>
             </Magnetic>
           </motion.div>
 
           {/* Social Links with Magnetic wrappers */}
           <motion.div className="hero-socials" variants={itemVariants}>
             <Magnetic range={30} speed={0.3}>
-              <a href="https://github.com/hetjaviya15" target="_blank" rel="noopener noreferrer" className="hero-social-icon" aria-label="GitHub">
+              <a
+                href={socialLinks.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-social-icon"
+                aria-label="GitHub"
+              >
                 <FaGithub />
               </a>
             </Magnetic>
             <Magnetic range={30} speed={0.3}>
-              <a href="https://www.linkedin.com/in/het-javiya-4a2263380/" target="_blank" rel="noopener noreferrer" className="hero-social-icon" aria-label="LinkedIn">
+              <a
+                href={socialLinks.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-social-icon"
+                aria-label="LinkedIn"
+              >
                 <FaLinkedinIn />
               </a>
             </Magnetic>
             <Magnetic range={30} speed={0.3}>
-              <a href="mailto:hetjaviya08@gmail.com" className="hero-social-icon" aria-label="Email">
+              <a
+                href={'mailto:' + socialLinks.email}
+                className="hero-social-icon"
+                aria-label="Email"
+              >
                 <FaEnvelope />
               </a>
             </Magnetic>
@@ -174,58 +254,32 @@ export default function Hero() {
         {/* Visual Graphic Representation (Profile Card Wrapper) */}
         <motion.div
           className="hero-graphic"
-          initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
+          initial={reduced ? false : { opacity: 0, scale: 0.97, rotate: -1.5 }}
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={{ type: 'spring', stiffness: 60, damping: 15, delay: 0.6 }}
         >
-          <div className="graphic-outer-glow"></div>
-          <div className="graphic-card">
-            <div className="graphic-card-header">
-              <span className="dot dot-red"></span>
-              <span className="dot dot-yellow"></span>
-              <span className="dot dot-green"></span>
-              <span className="graphic-card-title">student.json</span>
+          <div className="graphic-outer-glow" />
+          <motion.div className="editor-parallax" style={{ y: reduced ? 0 : editorY }}>
+            <div className="editor-float">
+              <CodeEditor />
             </div>
-            <div className="graphic-card-body">
-              <pre>
-                <code>
-{`{
-  "name": "Het Javiya",
-  "education": {
-    "degree": "B.Tech in CS & AI",
-    "institution": "Newton School of Technology",
-    "university": "Rishihood University"
-  },
-  "focus": [
-    "AI/ML",
-    "Software Eng",
-    "Algorithms"
-  ],
-  "passion": "Write neat & clean code"
-}`}
-                </code>
-              </pre>
-            </div>
-            <div className="graphic-card-badge">CS + AI</div>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
 
-      <motion.div
+      <motion.a
+        href="#about"
         className="hero-scroll-indicator"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5, duration: 0.5 }}
-        onClick={() => handleScrollTo('#about')}
+        style={{ opacity: reduced ? 1 : indicatorOpacity }}
       >
         <span>Scroll to explore</span>
         <motion.div
-          animate={{ y: [0, 8, 0] }}
+          animate={{ y: visible && !reduced ? [0, 8, 0] : 0 }}
           transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
         >
           <FaChevronDown />
         </motion.div>
-      </motion.div>
+      </motion.a>
     </section>
   );
 }

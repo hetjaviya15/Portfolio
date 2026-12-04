@@ -1,0 +1,214 @@
+.workspace {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100% - 24px));
+  max-height: min(78dvh, 650px);
+  overflow: auto;
+  padding: 0;
+  color: var(--ink);
+  background: #fbfdff;
+  border: 1px solid #b4c9dd;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px #071b3440;
+}
+.workspace::backdrop {
+  background: #0a1b3088;
+  backdrop-filter: blur(3px);
+  opacity: 1;
+  transition: opacity .32s cubic-bezier(.2,.8,.2,1);
+}
+@starting-style {
+  .workspace[open]::backdrop { opacity: 0; }
+}
+.workspace[data-closing]::backdrop {
+  opacity: 0;
+  transition-duration: .22s;
+}
+.workspace header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid #9ab0c533;
+  padding: 8px 15px;
+}
+.workspace header h2 {
+  font: 600 0.84rem var(--mono);
+  color: inherit;
+}
+.workspace header button,
+.terminal-egg button {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+}
+.workspace button:hover {
+  background: #7dacda22;
+}
+.command-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #d6e0ea;
+  color: var(--blue);
+}
+.command-search input,
+.terminal-entry input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: 1rem var(--font-sans);
+  padding: 8px 2px;
+}
+.command-search:focus-within {
+  box-shadow: inset 0 -2px #5387ba;
+}
+.workspace ul {
+  padding: 6px;
+  max-height: min(43dvh, 330px);
+  overflow: auto;
+}
+.workspace li {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.workspace li i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #e5eff9;
+  border-radius: 6px;
+}
+.workspace li svg:last-child {
+  margin-left: auto;
+}
+.command-empty {
+  padding: 15px;
+}
+.command-hint,
+.term-hint {
+  font: 0.75rem var(--mono);
+  color: #52687d;
+}
+.command-hint {
+  display: flex;
+  gap: 16px;
+  padding: 12px 18px;
+  border-top: 1px solid #d6e0ea;
+}
+.workspace.terminal {
+  background: #101e31;
+  color: #c6d8ec;
+  border-color: #4f6b88;
+}
+.term-scroll {
+  padding: 18px;
+  min-height: 150px;
+  max-height: 42dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.term-scan {
+  height: 2px;
+  overflow: hidden;
+  background: linear-gradient(90deg, transparent, #80aecd, transparent);
+  color: #8caed3;
+  font: 0.7rem var(--mono);
+  animation: terminal-scan 0.45s ease-out;
+}
+@keyframes terminal-scan {
+  from {
+    height: 14px;
+    opacity: 0.4;
+  }
+}
+.term-hint {
+  color: #adc4dc;
+}
+.term-entry {
+  font: 0.84rem/1.65 var(--mono);
+  margin-top: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.term-entry b {
+  color: #9be2c7;
+}
+.term-entry a {
+  display: block;
+  color: #a4cfff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.terminal-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid #415772;
+  padding: 8px 14px;
+  color: #b2decf;
+}
+.terminal-entry input {
+  font: 0.9rem var(--mono);
+  caret-color: #ade1c8;
+}
+.terminal-entry input:focus-visible {
+  outline: none;
+  border-bottom: 2px solid #ade1c8;
+  padding-bottom: 6px;
+}
+.terminal-entry button {
+  padding: 7px 12px;
+  background: #1b3446;
+  color: #c5e8db;
+  border: 1px solid #4d6b78;
+  border-radius: 4px;
+  font: 0.8rem var(--mono);
+}
+.terminal-egg {
+  position: relative;
+  padding: 12px 45px 12px 14px;
+  margin-top: 14px;
+  border-inline-start: 2px solid #8bb8ef;
+  background: #20364d;
+}
+.terminal-egg p {
+  color: #c6d8ec;
+  font-size: 0.85rem;
+}
+.terminal-egg button {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+}
+.workspace.palette[open] {
+  animation: workspace-edge 0.65s ease-out;
+}
+@keyframes workspace-edge {
+  from {
+    border-block-start-color: #427eb9;
+  }
+  to {
+    border-block-start-color: #b4c9dd;
+  }
+}
+.workspace.terminal {width:min(680px,calc(100% - 24px));}
+.terminal .term-scroll {height:clamp(160px,36dvh,350px);}
+.shell-prompt {white-space:nowrap;font:600 .8rem var(--mono);}
+.shell-user {color:#9be2c7;}
+.term-entry > b {font-weight:500;color:#c6d8ec;}
