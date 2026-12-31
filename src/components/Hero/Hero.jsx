@@ -56,7 +56,15 @@ function RoleText({ reduced, visible }) {
     return () => clearTimeout(timer);
   }, [displayText, isDeleting, currentPhraseIdx, reduced, visible]);
 
-  return reduced ? typingPhrases[0] : displayText;
+  const activePhrase = reduced ? typingPhrases[0] : typingPhrases[currentPhraseIdx];
+  const article = /^[aeiou]/i.test(activePhrase) ? 'an' : 'a';
+
+  return (
+    <>
+      I am {article}{' '}
+      <span className="typed-text">{reduced ? typingPhrases[0] : displayText}</span>
+    </>
+  );
 }
 
 export default function Hero() {
@@ -181,10 +189,7 @@ export default function Hero() {
             className="hero-subtitle"
             variants={itemVariants}
           >
-            I am a{' '}
-            <span className="typed-text">
-              <RoleText reduced={reduced || paused} visible={visible} />
-            </span>
+            <RoleText reduced={reduced || paused} visible={visible} />
             <span className="typed-cursor">|</span>
           </motion.h2>
 
