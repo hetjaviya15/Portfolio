@@ -533,6 +533,13 @@
     font-size: 11px;
   }
 }
+.hero-name.intro-target-hidden {
+  visibility: hidden;
+}
+.hero-name.intro-target-hidden .highlight::after {
+  animation: none;
+  opacity: 0;
+}
 .name-mask {
   display: inline-block;
   overflow: clip;

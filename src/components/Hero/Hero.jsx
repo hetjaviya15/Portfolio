@@ -67,8 +67,9 @@ function RoleText({ reduced, visible }) {
   );
 }
 
-export default function Hero() {
+export default function Hero({ introHandoff = false }) {
   const reduced = useQuietMotion();
+  const [skipHeadingReveal] = useState(introHandoff);
   const hero = useRef(null);
   const inView = useInView(hero);
   const pageVisible = usePageVisible();
@@ -87,7 +88,7 @@ export default function Hero() {
       opacity: 1,
       transition: {
         staggerChildren: motionTiming.stagger,
-        delayChildren: 0.3,
+        delayChildren: skipHeadingReveal ? 0.55 : 0.3,
       },
     },
   };
@@ -146,10 +147,14 @@ export default function Hero() {
             </span>
           </motion.div>
 
-          <motion.h1 className="hero-name" variants={itemVariants}>
+          <motion.h1
+            className={'hero-name' + (introHandoff ? ' intro-target-hidden' : '')}
+            variants={skipHeadingReveal ? undefined : itemVariants}
+          >
             <span className="name-mask">
               <motion.span
-                initial={reduced ? false : { y: '100%', filter: 'blur(2px)' }}
+                data-intro-target="greeting"
+                initial={reduced || skipHeadingReveal ? false : { y: '100%', filter: 'blur(2px)' }}
                 animate={{ y: 0, filter: 'blur(0px)' }}
                 transition={{ duration: motionTiming.section, delay: 0.2, ease: motionTiming.ease }}
               >
@@ -158,8 +163,9 @@ export default function Hero() {
             </span>{' '}
             <span className="name-mask">
               <motion.span
+                data-intro-target="name"
                 className="highlight"
-                initial={reduced ? false : { y: '100%', filter: 'blur(2px)' }}
+                initial={reduced || skipHeadingReveal ? false : { y: '100%', filter: 'blur(2px)' }}
                 animate={{ y: 0, filter: 'blur(0px)' }}
                 transition={{
                   duration: motionTiming.section,

@@ -27,8 +27,19 @@ export default function App() {
   const reduced = useReducedMotion();
   const [loading, setLoading] = useState(!reduced);
   const finishLoading = useCallback(() => setLoading(false), []);
-  const [intro, setIntro] = useState(true);
-  const endIntro = useCallback(() => setIntro(false), []);
+  // 'typing' -> 'moving' (home mounts behind intro, text flies into Hero) -> 'done'
+  const [introPhase, setIntroPhase] = useState(() => (reduced ? 'done' : 'typing'));
+  const startIntroHandoff = useCallback(() => {
+    if (window.location.hash && window.location.hash !== '#home') {
+      setIntroPhase('done');
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      setIntroPhase('moving');
+    }
+  }, []);
+  const finishIntro = useCallback(() => setIntroPhase('done'), []);
+  const showApp = !loading && (reduced || introPhase !== 'typing');
+  const showIntro = !loading && !reduced && introPhase !== 'done';
   const navigation = useProjectNavigation();
   const [workspace, setWorkspace] = useState(null);
   const [opener, setOpener] = useState(null);
@@ -108,23 +119,27 @@ export default function App() {
     return () => window.removeEventListener('keydown', shortcut);
   }, [launch, workspace]);
   useEffect(() => {
-    if (!loading && (reduced || !intro) && window.location.hash)
+    if (
+      !loading &&
+      (reduced || introPhase === 'done') &&
+      window.location.hash &&
+      window.location.hash !== '#home'
+    )
       document
         .getElementById(window.location.hash.slice(1))
         ?.scrollIntoView({ behavior: 'instant' });
-  }, [loading, intro, reduced]);
+  }, [loading, introPhase, reduced]);
   return (
     <MotionConfig reducedMotion="user">
       <AnimatePresence>{loading && <Loader onComplete={finishLoading} />}</AnimatePresence>
-      <AnimatePresence>{!loading && !reduced && intro && <Intro onDone={endIntro} />}</AnimatePresence>
-      {!loading && (reduced || !intro) && (
+      {showApp && (
         <div className="app-wrapper">
           <a className="skip-link" href="#main">
             Skip to content
           </a>
           <Navbar launch={launch} />
           <main id="main">
-            <Hero />
+            <Hero introHandoff={showIntro} />
             <About />
             <Skills />
             <Projects navigation={navigation} />
@@ -148,6 +163,13 @@ export default function App() {
           </Suspense>
           <PointerFollower />
         </div>
+      )}
+      {showIntro && (
+        <Intro
+          phase={introPhase}
+          onReady={startIntroHandoff}
+          onDone={finishIntro}
+        />
       )}
     </MotionConfig>
   );

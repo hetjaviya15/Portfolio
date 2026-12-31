@@ -8,9 +8,20 @@
   padding: 24px;
   overflow: hidden;
   text-align: center;
+  pointer-events: auto;
+}
+.intro-moving {
+  pointer-events: none;
+}
+.intro-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   background: var(--bg-primary);
 }
-.intro p {
+.intro-line {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-heading);
   font-size: clamp(42px, 9vw, 128px);
   font-weight: 800;
@@ -18,15 +29,25 @@
   letter-spacing: -0.03em;
   color: var(--text-primary, #0f172a);
 }
-.intro-highlight {
-  background: linear-gradient(135deg, var(--accent-blue), #60a5fa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.intro i {
+.intro-chunk {
+  position: relative;
   display: inline-block;
+  white-space: nowrap;
+  transform-origin: left top;
+  will-change: transform;
+}
+.intro-highlight {
+  color: #3076cd;
+  min-height: 1.1em;
+  vertical-align: bottom;
+}
+.intro-cursor {
+  position: absolute;
+  left: calc(100% + 0.08em);
+  bottom: 0.12em;
   width: 0.08em;
   height: 0.8em;
-  margin-left: 0.08em;
+  transform-origin: center;
   background: var(--accent-blue);
+  pointer-events: none;
 }
