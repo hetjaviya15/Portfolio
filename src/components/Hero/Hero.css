@@ -759,7 +759,6 @@
 .graphic-card-body {
   height: clamp(230px, 34vh, 310px);
   overflow: auto;
-  overscroll-behavior: contain;
 }
 .graphic-card :focus-visible {
   outline-offset: -3px;

@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { motionTiming, useQuietMotion } from '../../motion/settings';
 import { FiCalendar, FiTrendingUp } from 'react-icons/fi';
@@ -45,10 +45,24 @@ function SubmissionHeatmap({ data, date, choose }) {
   const [inspecting, setInspecting] = useState(false);
   const selected = date ? rows.findIndex((r) => r.key === date) : rows.length - 1;
   const grid = useRef(null);
+  const scroll = useRef(null);
   const figure = useRef(null);
   const seen = useInView(figure, { once: true });
   const leading = rows[0]?.date.getUTCDay() || 0;
   const current = rows[selected] ?? rows.at(-1);
+  useLayoutEffect(() => {
+    const viewport = scroll.current;
+    if (!viewport) return undefined;
+
+    const showLatestOnMobile = () => {
+      if (window.matchMedia('(max-width: 850px)').matches)
+        viewport.scrollLeft = viewport.scrollWidth;
+    };
+
+    showLatestOnMobile();
+    window.addEventListener('resize', showLatestOnMobile);
+    return () => window.removeEventListener('resize', showLatestOnMobile);
+  }, [rows]);
   function selectCell(e) {
     const day = e.target.dataset.date;
     if (day) choose(day);
@@ -71,7 +85,7 @@ function SubmissionHeatmap({ data, date, choose }) {
         <ChartEmpty>Submission counts haven’t been shared.</ChartEmpty>
       ) : (
         <>
-          <div className="heat-scroll">
+          <div className="heat-scroll" ref={scroll}>
             <div className="heat-wrap">
               <div className="heat-months" aria-hidden="true">
                 {rows
