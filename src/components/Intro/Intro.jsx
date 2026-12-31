@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import './Intro.css';
 
 const NAME = "Hi, I'm Het Javiya";
+const GREETING_LENGTH = "Hi, I'm ".length;
 // Milliseconds.
 const START = 400; // let the loader fade away first
 const TYPE = 1400;
@@ -37,7 +38,10 @@ export default function Intro({ onDone }) {
         exit={{ scale: 1.6, opacity: 0 }}
         transition={{ duration: 0.6 }}
       >
-        <span aria-hidden="true">{NAME.slice(0, typed)}</span>
+        <span aria-hidden="true">{NAME.slice(0, Math.min(typed, GREETING_LENGTH))}</span>
+        <span className="intro-highlight" aria-hidden="true">
+          {NAME.slice(GREETING_LENGTH, typed)}
+        </span>
         <i aria-hidden="true" />
       </motion.p>
     </motion.div>

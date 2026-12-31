@@ -11,11 +11,17 @@
   background: var(--bg-primary);
 }
 .intro p {
+  font-family: var(--font-heading);
   font-size: clamp(42px, 9vw, 128px);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.03em;
   color: var(--text-primary, #0f172a);
+}
+.intro-highlight {
+  background: linear-gradient(135deg, var(--accent-blue), #60a5fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 .intro i {
   display: inline-block;
