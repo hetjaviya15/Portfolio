@@ -14,6 +14,7 @@ import Journey from './components/Journey/Journey';
 import Contact from './components/Contact/Contact';
 import Footer from './components/Footer/Footer';
 import Loader from './components/Loader/Loader';
+import Intro from './components/Intro/Intro';
 import { PointerFollower } from './motion/Surface';
 import { toggleAmbientMotion } from './motion/settings';
 import useProjectNavigation from './components/Projects/useProjectNavigation';
@@ -26,6 +27,8 @@ export default function App() {
   const reduced = useReducedMotion();
   const [loading, setLoading] = useState(!reduced);
   const finishLoading = useCallback(() => setLoading(false), []);
+  const [intro, setIntro] = useState(true);
+  const endIntro = useCallback(() => setIntro(false), []);
   const navigation = useProjectNavigation();
   const [workspace, setWorkspace] = useState(null);
   const [opener, setOpener] = useState(null);
@@ -105,15 +108,16 @@ export default function App() {
     return () => window.removeEventListener('keydown', shortcut);
   }, [launch, workspace]);
   useEffect(() => {
-    if (!loading && window.location.hash)
+    if (!loading && (reduced || !intro) && window.location.hash)
       document
         .getElementById(window.location.hash.slice(1))
         ?.scrollIntoView({ behavior: 'instant' });
-  }, [loading]);
+  }, [loading, intro, reduced]);
   return (
     <MotionConfig reducedMotion="user">
       <AnimatePresence>{loading && <Loader onComplete={finishLoading} />}</AnimatePresence>
-      {!loading && (
+      <AnimatePresence>{!loading && !reduced && intro && <Intro onDone={endIntro} />}</AnimatePresence>
+      {!loading && (reduced || !intro) && (
         <div className="app-wrapper">
           <a className="skip-link" href="#main">
             Skip to content

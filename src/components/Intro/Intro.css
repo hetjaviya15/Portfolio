@@ -1,0 +1,26 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  text-align: center;
+  background: var(--bg-primary);
+}
+.intro p {
+  font-size: clamp(42px, 9vw, 128px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary, #0f172a);
+}
+.intro i {
+  display: inline-block;
+  width: 0.08em;
+  height: 0.8em;
+  margin-left: 0.08em;
+  background: var(--accent-blue);
+}
