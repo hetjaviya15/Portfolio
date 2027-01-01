@@ -37,9 +37,9 @@ const fields = {
     'streak',
   ],
   codeforces: [
+    'solved',
     'currentRating',
     'peakRating',
-    'solved',
     'rank',
     'maxRank',
     'contests',
@@ -62,7 +62,7 @@ function PlatformStats({ platform, stats }) {
           viewport={{ once: true }}
         >
           <dt>
-            {platform === 'codeforces' && key === 'solved' ? 'Unique problems solved' : labels[key]}
+            {labels[key]}
           </dt>
           <dd>
             <AnimatedCounter value={stats[key]} />
