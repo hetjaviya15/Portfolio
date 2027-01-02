@@ -10,16 +10,8 @@ export default function useProjectNavigation() {
   const [origin, setOrigin] = useState(null);
   const source = useRef(null),
     afterExit = useRef(null);
-  const closingAll = useRef(false);
   useEffect(() => {
     function pop() {
-      if (closingAll.current && readRoute()) {
-        // Opening a shared archive URL can make the first history entry a project view.
-        const url = new URL(location.href);
-        url.searchParams.delete('work');
-        history.replaceState(null, '', url);
-      }
-      closingAll.current = false;
       setRoute(readRoute());
     }
     addEventListener('popstate', pop);
@@ -46,9 +38,18 @@ export default function useProjectNavigation() {
   }
   function close(all = false) {
     const depth = history.state?.workDepth;
+    if (all) {
+      const url = new URL(location.href);
+      url.searchParams.delete('work');
+      const state = { ...(history.state || {}) };
+      delete state.workDepth;
+      delete state.fromArchive;
+      history.replaceState(state, '', url);
+      setRoute(null);
+      return;
+    }
     if (depth) {
-      closingAll.current = all;
-      history.go(all ? -depth : -1);
+      history.go(-1);
       return;
     }
     const url = new URL(location.href);

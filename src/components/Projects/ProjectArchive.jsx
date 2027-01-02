@@ -32,13 +32,18 @@ function ProjectDetail({ project, source, quiet, parentPresent }) {
         el.animate(present && parentPresent ? [scaled, full] : [full, scaled], {
           duration: present && parentPresent ? 420 : 230,
           easing: 'cubic-bezier(.2,.8,.2,1)',
-          fill: 'backwards',
+          fill: present && parentPresent ? 'backwards' : 'forwards',
         })
       );
     }
     if (!present) {
-      if (animations.length) animations[0].onfinish = remove;
-      else remove();
+      if (animations.length) {
+        animations[0].onfinish = () => {
+          if (media.current) media.current.style.visibility = 'hidden';
+          if (heading.current) heading.current.style.visibility = 'hidden';
+          remove();
+        };
+      } else remove();
     }
     return () =>
       animations.forEach((a) => {
@@ -119,15 +124,21 @@ export default function ProjectArchive({ navigation }) {
     const end = circular
       ? { clipPath: `circle(${radius + 2}px at ${x}px ${y}px)` }
       : { opacity: 1 };
+    if (present) el.style.visibility = '';
     const animation = el.animate(present ? [start, end] : [end, start], {
       duration: present ? 460 : 260,
       easing: 'cubic-bezier(.2,.8,.2,1)',
-      fill: 'backwards',
+      fill: present ? 'backwards' : 'forwards',
     });
-    if (!present) animation.onfinish = remove;
+    if (!present) {
+      animation.onfinish = () => {
+        el.style.visibility = 'hidden';
+        remove();
+      };
+    }
     return () => {
       animation.onfinish = null;
-      animation.cancel();
+      if (present) animation.cancel();
     };
   }, [trigger, present, remove, quiet]);
   const matches = projects.filter(
@@ -143,6 +154,11 @@ export default function ProjectArchive({ navigation }) {
       ref={dialog}
       className="archive-dialog"
       aria-labelledby="archive-heading"
+      onClick={(event) => {
+        // Native dialog backdrop clicks target the dialog itself. The dialog's
+        // positioned box can include the backdrop area, so bounds checks are unreliable.
+        if (event.target === event.currentTarget) close(true);
+      }}
       onCancel={(e) => {
         e.preventDefault();
         close();
